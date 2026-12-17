@@ -5,6 +5,8 @@ on:
         branches: [main]
     pull_request:
     merge_group:
+    # Started by prepare-npm-release.yml, whose pull requests do not trigger `pull_request`.
+    workflow_dispatch:
 
 jobs:
     yarn:

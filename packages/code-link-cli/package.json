@@ -9,6 +9,11 @@
         "dist",
         "skills"
     ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/framer/plugins.git",
+        "directory": "packages/code-link-cli"
+    },
     "scripts": {
         "dev": "NODE_ENV=development tsx src/index.ts",
         "build": "tsdown",

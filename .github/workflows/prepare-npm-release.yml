@@ -1,0 +1,98 @@
+name: Prepare npm release
+
+# Step 1 of an npm release: bumps the package version and opens a release pull request.
+# Merging that pull request stages the package on npm, where a maintainer approves it,
+# see npm-release.yml.
+
+run-name: Prepare ${{ inputs.package }} release (${{ inputs.bump }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Package to release'
+        required: true
+        type: choice
+        options:
+          - framer-plugin-tools
+          - framer-code-link
+      bump:
+        description: 'Semantic version level (prerelease publishes under the alpha dist-tag)'
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - prerelease
+
+permissions: {}
+
+jobs:
+  prepare:
+    name: Prepare ${{ inputs.package }} release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # To start CI on the release branch
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          package-manager-cache: false
+
+      - name: Bump version
+        id: bump
+        env:
+          PACKAGE: ${{ inputs.package }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          case "$PACKAGE" in
+            framer-plugin-tools) dir=packages/plugin-tools ;;
+            framer-code-link) dir=packages/code-link-cli ;;
+            *)
+              echo "::error::Unknown package '$PACKAGE'"
+              exit 1
+              ;;
+          esac
+
+          # --no-workspaces-update stops npm from resolving the Yarn workspace to refresh a lockfile.
+          cd "$dir"
+          npm --no-git-tag-version --ignore-scripts --no-workspaces-update version "$BUMP" --preid alpha
+
+          {
+            echo "dir=$dir"
+            echo "version=$(jq -er .version package.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create release branch and PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ inputs.package }}
+          PACKAGE_DIR: ${{ steps.bump.outputs.dir }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          BRANCH="release/${PACKAGE}-v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add "${PACKAGE_DIR}/package.json"
+          git commit -m "Release ${PACKAGE} v${VERSION}"
+          git push origin "${BRANCH}"
+          gh pr create \
+            --base main \
+            --head "${BRANCH}" \
+            --title "Release ${PACKAGE} v${VERSION}" \
+            --body "Version bump of \`${PACKAGE}\` to v${VERSION}. Merge to stage the release on npm. It goes public once a package maintainer approves it on npmjs.com."
+
+          # A pull request opened with the workflow token does not trigger CI, so start the
+          # required checks on the release branch here.
+          gh workflow run ci.yml --ref "${BRANCH}"

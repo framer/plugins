@@ -7,6 +7,8 @@ on:
     branches:
       - main
 
+permissions: {}
+
 jobs:
   submit-on-merge:
     name: Submit Changed Plugins
@@ -16,6 +18,8 @@ jobs:
       github.event.pull_request.merged == true &&
       contains(github.event.pull_request.labels.*.name, 'Auto submit to Marketplace on merge')
     environment: production
+    permissions:
+      contents: write # To push the release tags
 
     steps:
       - name: Checkout repository

@@ -68,11 +68,16 @@ on:
         description: 'Newline-separated KEY=VALUE pairs to set as env vars during build'
         required: false
 
+permissions: {}
+
 jobs:
   submit:
     name: Submit Plugin to Marketplace
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    # A job that calls this workflow has to grant at least these permissions.
+    permissions:
+      contents: write # To push the release tag
 
     steps:
       # Checkout the caller's repo (plugin source + git history for tags)

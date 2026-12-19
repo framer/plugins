@@ -10,10 +10,16 @@ on:
         description: 'Extracted changelog text from the PR body'
         value: ${{ jobs.check.outputs.changelog }}
 
+permissions: {}
+
 jobs:
   check:
     name: PR Description Check
     runs-on: ubuntu-latest
+    # A job that calls this workflow has to grant at least these permissions.
+    permissions:
+      contents: read
+      pull-requests: write # To add the "Auto submit to Marketplace on merge" label
     if: github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]' && !contains(github.event.pull_request.title, '[skip ci]')
     outputs:
       has_changelog: ${{ steps.validate.outputs.has_changelog }}

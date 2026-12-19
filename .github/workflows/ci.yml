@@ -8,6 +8,9 @@ on:
     # Started by prepare-npm-release.yml, whose pull requests do not trigger `pull_request`.
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 jobs:
     yarn:
         runs-on: ubuntu-latest

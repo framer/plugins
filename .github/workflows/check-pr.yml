@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Check if Auto Submit label is present
         id: check-label
-        uses: actions/github-script@v7
+        uses: actions/github-script@v7.1.0
         with:
           script: |
             const labels = context.payload.pull_request.labels || []
@@ -36,14 +36,14 @@ jobs:
             core.setOutput('require_changelog', hasSubmitLabel ? 'true' : 'false')
 
       - name: Checkout tooling
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           repository: framer/plugins
           path: tooling
           sparse-checkout: scripts
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
 
@@ -59,7 +59,7 @@ jobs:
         if: >-
           steps.validate.outputs.has_changelog == 'true' &&
           (github.event.action == 'opened' || github.event.action == 'ready_for_review')
-        uses: actions/github-script@v7
+        uses: actions/github-script@v7.1.0
         with:
           script: |
             await github.rest.issues.addLabels({

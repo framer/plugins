@@ -16,9 +16,9 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v4.4.0
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v4.4.0
               with:
                   node-version-file: .tool-versions
 
@@ -34,9 +34,9 @@ jobs:
             TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v4.4.0
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v4.4.0
               with:
                   node-version-file: .tool-versions
 
@@ -51,9 +51,9 @@ jobs:
             TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v4.4.0
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v4.4.0
               with:
                   node-version-file: .tool-versions
 
@@ -68,9 +68,9 @@ jobs:
             TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v4.4.0
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v4.4.0
               with:
                   node-version-file: .tool-versions
 
@@ -85,17 +85,17 @@ jobs:
             TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v4.4.0
               with:
                   fetch-depth: 0
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v4.4.0
               with:
                   node-version-file: .tool-versions
 
             - name: Get changed files
               id: changed-files
-              uses: tj-actions/changed-files@v45
+              uses: tj-actions/changed-files@v45.0.2
               with:
                   files: |
                       {plugins,packages}/*/src/**

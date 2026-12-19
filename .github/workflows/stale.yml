@@ -9,7 +9,6 @@ permissions: {}
 jobs:
   stale:
     runs-on: ubuntu-latest
-    # actions/stale labels, comments on and closes pull requests through the issues API.
     permissions:
       issues: write
       pull-requests: write

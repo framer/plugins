@@ -25,7 +25,6 @@ permissions: {}
 jobs:
   check-pr-description:
     uses: ./.github/workflows/check-pr.yml
-    # A called workflow gets at most the permissions granted here.
     permissions:
       contents: read
-      pull-requests: write # To add the "Auto submit to Marketplace on merge" label
+      pull-requests: write

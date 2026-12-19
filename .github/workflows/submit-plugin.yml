@@ -75,9 +75,8 @@ jobs:
     name: Submit Plugin to Marketplace
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    # A job that calls this workflow has to grant at least these permissions.
     permissions:
-      contents: write # To push the release tag
+      contents: write
 
     steps:
       # Checkout the caller's repo (plugin source + git history for tags)

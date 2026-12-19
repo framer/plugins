@@ -19,7 +19,7 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'Auto submit to Marketplace on merge')
     environment: production
     permissions:
-      contents: write # To push the release tags
+      contents: write
 
     steps:
       - name: Checkout repository

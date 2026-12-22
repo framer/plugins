@@ -4417,14 +4417,12 @@ __metadata:
   linkType: hard
 
 "es-toolkit@npm:^1.39.3":
-  version: 1.39.5
-  resolution: "es-toolkit@npm:1.39.5"
+  version: 1.54.0
+  resolution: "es-toolkit@npm:1.54.0"
   dependenciesMeta:
-    "@trivago/prettier-plugin-sort-imports@4.3.0":
+    vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-    prettier-plugin-sort-re-exports@0.0.1:
-      unplugged: true
-  checksum: 10/3b7e7d5bd50b8e603fbde93149d90ae541c1fc804b516d3b22f3d107724fb0b8f91bc4a17ca6af3bd17c8e5be89f1a7ec673a3e7f8a55323704a31e77cc5fa67
+  checksum: 10/0c44538ce3a7ff7706f3da6779281476ac13392ba3374b51945bf4e9346621134f4c126f5d8007cf766dcc1f446bc79ee0b505379e852f75f06106901dc379c0
   languageName: node
   linkType: hard
 

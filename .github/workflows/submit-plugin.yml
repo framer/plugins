@@ -68,16 +68,20 @@ on:
         description: 'Newline-separated KEY=VALUE pairs to set as env vars during build'
         required: false
 
+permissions: {}
+
 jobs:
   submit:
     name: Submit Plugin to Marketplace
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    permissions:
+      contents: write
 
     steps:
       # Checkout the caller's repo (plugin source + git history for tags)
       - name: Checkout plugin source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
           path: source
@@ -86,7 +90,7 @@ jobs:
       # For workflow_dispatch this is redundant (same repo), but keeps the flow uniform.
       # When triggered manually, use the selected branch; for workflow_call, use default branch.
       - name: Checkout tooling
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           repository: framer/plugins
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || '' }}
@@ -115,7 +119,7 @@ jobs:
           echo "Plugin path validated: ${{ inputs.plugin_path }}"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.4.0
         with:
           node-version-file: tooling/.tool-versions
 

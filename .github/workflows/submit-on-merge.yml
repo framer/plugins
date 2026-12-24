@@ -1,31 +1,62 @@
 name: Auto submit to Marketplace on merge
 
+# Runs on pushes to main, not on `pull_request: closed`, so that its deployments are made
+# from main and the production environment can be restricted to that branch.
 on:
-  pull_request:
-    types:
-      - closed
+  push:
     branches:
       - main
 
 permissions: {}
 
 jobs:
+  # Looks up the pull request in a job without the environment, so that only merges that
+  # submit something create a production deployment.
+  find-pull-request:
+    name: Find Merged Pull Request
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      number: ${{ steps.find.outputs.number }}
+
+    steps:
+      # Matches the pull request this push merged, if it has the "Auto submit to Marketplace
+      # on merge" label. Pull requests from forks are left out, as before: their runs never
+      # had access to the secrets.
+      - name: Find pull request
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: Auto submit to Marketplace on merge
+        run: |
+          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '
+            map(select(
+              .merged_at != null and
+              .merge_commit_sha == env.GITHUB_SHA and
+              .base.ref == env.GITHUB_REF_NAME and
+              .head.repo.full_name == env.GITHUB_REPOSITORY and
+              any(.labels[]; .name == env.LABEL)
+            )) | first | .number // empty
+          ')
+          echo "Pull request to submit: ${number:-none}"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
   submit-on-merge:
     name: Submit Changed Plugins
+    needs: find-pull-request
+    if: needs.find-pull-request.outputs.number != ''
     runs-on: ubuntu-latest
-    # Only run if PR was merged (not just closed) and has "Auto submit to Marketplace on merge" label
-    if: |
-      github.event.pull_request.merged == true &&
-      contains(github.event.pull_request.labels.*.name, 'Auto submit to Marketplace on merge')
     environment: production
     permissions:
       contents: write
+      pull-requests: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4.4.0
         with:
-          fetch-depth: 0  # Full history for git tags and diff
+          fetch-depth: 0  # Full history for git tags
 
       - name: Configure git identity
         run: |
@@ -44,18 +75,21 @@ jobs:
         working-directory: packages/plugin-tools
         run: yarn build
 
-      - name: Write PR body to file
-        run: cat <<< "$PR_BODY" > /tmp/pr-body.txt
+      - name: Write PR body and changed files to file
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.find-pull-request.outputs.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.body // ""' > "$RUNNER_TEMP/pr-body.txt"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename' > "$RUNNER_TEMP/changed-files.txt"
 
       - name: Submit changed plugins
         run: |
-          export CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }})
+          export CHANGED_FILES=$(cat "$RUNNER_TEMP/changed-files.txt")
           yarn tsx scripts/submit-on-merge.ts
         env:
           DEBUG: "1"
-          PR_BODY_FILE: /tmp/pr-body.txt
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.txt
           SESSION_TOKEN: ${{ secrets.SESSION_TOKEN }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_ERROR_WEBHOOK_URL: ${{ secrets.SLACK_ERROR_WEBHOOK_URL }}
